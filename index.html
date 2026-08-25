@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>THE ALLOCATION — Crisis Budget Exercise</title>
+<meta name="theme-color" content="#0E1011">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@200;300;400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0E1011;
+  --ink2:#14171A;
+  --panel:#171B1E;
+  --edge:#262C31;
+  --edge2:#333B41;
+  --bone:#E7E2D6;
+  --mute:#8B9096;
+  --dim:#666D73;
+  --fund:#E3B23C;
+  --cut:#D2372E;
+  --fundfaint:rgba(227,178,60,.10);
+  --cutfaint:rgba(210,55,46,.10);
+  --pad:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{background:var(--ink);-webkit-text-size-adjust:100%}
+body{
+  background:var(--ink);
+  color:var(--bone);
+  font-family:'Outfit',sans-serif;
+  font-weight:300;
+  line-height:1.55;
+  font-size:16px;
+  overflow-x:hidden;
+  -webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;
+  -webkit-touch-callout:none;
+}
+input,textarea{
+  -webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;user-select:text;
+  -webkit-touch-callout:default;
+}
+#grain{
+  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.035;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");
+}
+#vign{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(120% 80% at 50% -10%, rgba(255,255,255,.05), transparent 55%),
+             linear-gradient(180deg, transparent 55%, rgba(0,0,0,.55));}
+.wrap{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:0 var(--pad) 120px}
+
+/* ---------- type ---------- */
+.display{font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.005em;line-height:.88;margin:0}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);margin:0}
+.mono{font-family:'JetBrains Mono',monospace}
+.serifless p{margin:0 0 1em}
+.rule{height:1px;background:var(--edge);border:0;margin:22px 0}
+.rule.thick{height:2px;background:var(--bone);opacity:.85}
+
+/* ---------- masthead ---------- */
+.mast{padding:44px 0 0}
+.mast .kicker{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--edge);padding-bottom:9px}
+.mast h1{font-size:clamp(52px,17vw,104px);margin:20px 0 6px}
+.mast .sub{color:var(--mute);font-size:15px;max-width:34em;font-weight:200}
+
+/* ---------- meter ---------- */
+#meterBar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(14,16,17,.93);
+  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+  border-bottom:1px solid var(--edge);
+  margin:0 calc(var(--pad) * -1);
+  padding:9px var(--pad) 10px;
+  display:none;
+}
+#meterBar.on{display:block}
+.mrow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.mspend{font-family:'Anton',sans-serif;font-size:34px;line-height:.9;letter-spacing:.01em}
+.mspend .of{color:var(--dim);font-size:17px;letter-spacing:.06em}
+.mright{text-align:right;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mute);line-height:1.5}
+.mright b{color:var(--fund);font-weight:700}
+.mright i{color:var(--cut);font-style:normal;font-weight:700}
+.track{position:relative;height:9px;background:#0A0C0D;border:1px solid var(--edge);margin-top:8px;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--fund);transition:width .22s ease}
+.ticks{position:absolute;inset:0;display:flex;pointer-events:none}
+.ticks span{flex:1;border-right:1px solid rgba(14,16,17,.75)}
+.ticks span:last-child{border-right:0}
+#meterBar.shake{animation:shk .42s cubic-bezier(.36,.07,.19,.97) both}
+#meterBar.shake .fill{background:var(--cut)}
+@keyframes shk{
+  10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}
+  30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}
+}
+.mstatus{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--cut);margin-top:7px}
+.mstatus.ok{color:var(--fund)}
+
+/* ---------- controls ---------- */
+label.fld{display:block;margin:0 0 8px}
+input[type=text],textarea{
+  width:100%;background:#0B0D0E;color:var(--bone);border:1px solid var(--edge2);
+  font-family:'Outfit',sans-serif;font-size:16px;font-weight:300;padding:12px 13px;border-radius:0;
+  outline:none;resize:none;line-height:1.4;
+}
+input[type=text]:focus,textarea:focus{border-color:var(--bone);box-shadow:inset 0 0 0 1px rgba(231,226,214,.35)}
+textarea{min-height:62px}
+.btn{
+  display:inline-block;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.18em;
+  text-transform:uppercase;background:var(--bone);color:#0B0D0E;border:1px solid var(--bone);
+  padding:14px 20px;cursor:pointer;font-weight:700;border-radius:0;
+}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--bone);border-color:var(--edge2)}
+.btn.block{display:block;width:100%;text-align:center}
+.btn[disabled]{opacity:.32;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--fund);outline-offset:2px}
+
+/* ---------- brief ---------- */
+.dossier{border:1px solid var(--edge);background:linear-gradient(180deg,var(--ink2),#101314);padding:20px 18px;margin-top:22px}
+.dossier .code{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;color:var(--fund)}
+.dossier h2{font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(30px,8.5vw,48px);line-height:.92;margin:10px 0 4px}
+.dossier .org{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase;line-height:1.7}
+.dossier .body{margin-top:16px;font-size:15.5px;color:#CFCABF;font-weight:300}
+.dossier .body p{margin:0 0 .95em}
+.dossier .body p:first-child::first-letter{
+  font-family:'Anton',sans-serif;font-size:2.55em;line-height:.82;float:left;margin:5px 9px 0 0;color:var(--bone)
+}
+.stamp{
+  display:inline-block;margin-top:6px;border:1px solid var(--cut);color:var(--cut);
+  font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.24em;padding:5px 9px;transform:rotate(-1.2deg)
+}
+
+/* ---------- options ---------- */
+.sectionhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:34px 0 4px;border-bottom:2px solid var(--bone);padding-bottom:8px}
+.sectionhead h3{font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;font-size:26px;letter-spacing:.02em;margin:0}
+.sectionhead .n{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;color:var(--mute)}
+.hint{color:var(--dim);font-size:13.5px;margin:10px 0 16px;font-weight:200}
+
+.opt{border:1px solid var(--edge);border-left:3px solid var(--edge2);background:var(--ink2);margin-bottom:12px;transition:border-color .18s,background .18s}
+.opt .top{display:grid;grid-template-columns:1fr auto;gap:12px;padding:14px 14px 0}
+.opt .idx{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--dim)}
+.opt h4{font-family:'Outfit',sans-serif;font-weight:600;font-size:17.5px;line-height:1.22;margin:5px 0 5px;letter-spacing:-.01em}
+.opt .desc{color:var(--mute);font-size:13.6px;font-weight:200;margin:0}
+.opt .price{font-family:'Anton',sans-serif;font-size:32px;line-height:.9;text-align:right;color:var(--bone)}
+.opt .price small{display:block;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.16em;color:var(--dim);margin-top:4px}
+.opt .act{padding:12px 14px 14px}
+.tog{
+  width:100%;background:transparent;color:var(--bone);border:1px solid var(--edge2);
+  font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+  padding:12px;cursor:pointer;font-weight:700;display:flex;justify-content:center;gap:10px;align-items:center;
+}
+.opt.funded{border-left-color:var(--fund);background:linear-gradient(180deg,var(--fundfaint),transparent 60%)}
+.opt.funded .tog{border-color:var(--fund);color:var(--fund)}
+.opt.funded .price{color:var(--fund)}
+.opt.cutx{border-left-color:var(--cut)}
+.opt.cutx .price{color:#9A9188}
+.opt.locked{opacity:.5}
+.opt.locked .tog{border-style:dashed;color:var(--dim);cursor:not-allowed}
+.opt.locked .price{color:var(--cut)}
+.why{padding:0 14px 14px;display:none}
+.opt.funded .why{display:block}
+.why .fl{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--fund);display:block;margin-bottom:7px}
+.miss{border-color:var(--cut)!important}
+
+/* ---------- ledger ---------- */
+#ledgerWrap{margin-top:40px;border:1px solid var(--cut);background:linear-gradient(180deg,var(--cutfaint),transparent 40%)}
+.ledhead{padding:16px 14px 12px;border-bottom:1px solid rgba(210,55,46,.4)}
+.ledhead h3{font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(28px,8vw,42px);line-height:.9;margin:6px 0 0;color:var(--cut)}
+.ledhead .cnt{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.2em;color:var(--cut);text-transform:uppercase}
+.ledhead p{color:var(--mute);font-size:13.5px;margin:9px 0 0;font-weight:200}
+.ledbody{padding:6px 14px 16px}
+.led{border-bottom:1px dashed var(--edge2);padding:15px 0}
+.led:last-child{border-bottom:0}
+.led .lt{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.led .lt strong{font-weight:600;font-size:16px;line-height:1.25}
+.led .lt span{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cut);white-space:nowrap}
+.led .fl{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--cut);display:block;margin:11px 0 7px}
+.empty{color:var(--dim);font-size:14px;padding:16px 0;font-weight:200}
+
+/* ---------- status ---------- */
+.statusbox{border:1px solid var(--edge);background:var(--panel);padding:16px 14px;margin-top:32px}
+.statusbox .st{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--cut)}
+.statusbox.ready .st{color:var(--fund)}
+.statusbox ul{margin:12px 0 0;padding:0;list-style:none}
+.statusbox li{font-size:14px;color:var(--mute);padding:5px 0 5px 16px;position:relative;font-weight:200}
+.statusbox li::before{content:'';position:absolute;left:0;top:12px;width:7px;height:1px;background:var(--cut)}
+.statusbox.ready li::before{background:var(--fund)}
+
+/* ---------- review ---------- */
+.rvhead h2{font-family:'Anton',sans-serif;text-transform:uppercase;font-size:clamp(40px,12vw,72px);line-height:.88;margin:16px 0 6px;font-weight:400}
+.rvmeta{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase;line-height:1.8}
+.tally{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--edge);border:1px solid var(--edge);margin:22px 0}
+.tally div{background:var(--ink2);padding:14px}
+.tally .k{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+.tally .v{font-family:'Anton',sans-serif;font-size:36px;line-height:1.05}
+.tally .v.f{color:var(--fund)}
+.tally .v.c{color:var(--cut)}
+.rvitem{border-left:3px solid var(--edge2);padding:2px 0 2px 13px;margin:0 0 18px}
+.rvitem.f{border-left-color:var(--fund)}
+.rvitem.c{border-left-color:var(--cut)}
+.rvitem .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rvitem .h strong{font-weight:600;font-size:16.5px}
+.rvitem .h span{font-family:'JetBrains Mono',monospace;font-size:12px}
+.rvitem.f .h span{color:var(--fund)}
+.rvitem.c .h span{color:var(--cut)}
+.rvitem .ans{margin:7px 0 0;font-size:15px;color:#CFCABF}
+.rvitem .lb{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);display:block;margin-top:9px}
+.exports{display:grid;gap:10px;margin-top:12px}
+.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--edge);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.linkish{background:none;border:0;color:var(--dim);font:inherit;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:0;text-decoration:underline}
+
+.chk{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.09em;line-height:1.6;margin-top:7px;display:none}
+.chk.on{display:block}
+.chk.pass{color:var(--fund)}
+.chk.fail{color:var(--cut)}
+.chk .fixbtn{
+  display:inline-block;margin-top:6px;background:transparent;border:1px solid var(--cut);color:var(--cut);
+  font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  padding:7px 10px;cursor:pointer;
+}
+#aiblock{
+  position:fixed;inset:0;z-index:200;background:#0B0000;display:none;
+  align-items:center;justify-content:center;padding:26px;text-align:center;
+}
+#aiblock.on{display:flex}
+#aiblock::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(210,55,46,.09) 0 2px,transparent 2px 5px);pointer-events:none}
+.ab-inner{position:relative;max-width:520px}
+.ab-tag{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--cut);border:1px solid var(--cut);display:inline-block;padding:6px 11px}
+#aiblock h2{font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(46px,15vw,86px);line-height:.86;margin:20px 0 14px;color:var(--cut)}
+#aiblock p{color:#E7E2D6;font-size:15.5px;margin:0 0 12px;font-weight:300}
+#aiblock .ab-warn{font-weight:600;color:#fff;font-size:17px;line-height:1.35}
+#aiblock .ab-small{color:#9A8F8C;font-size:13px;font-weight:200}
+.ab-count{font-family:'Anton',sans-serif;font-size:96px;line-height:1;color:#fff;margin:16px 0 8px}
+#toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:90;
+  background:var(--cut);color:#fff;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;padding:12px 16px;max-width:90vw;text-align:center;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.good{background:var(--fund);color:#141414}
+.screen{display:none}
+.screen.on{display:block}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+@media(min-width:640px){:root{--pad:26px}}
+</style>
+</head>
+<body>
+<div id="grain"></div><div id="vign"></div>
+
+<div class="wrap">
+
+  <div id="meterBar">
+    <div class="mrow">
+      <div class="mspend"><span id="mSpent">0</span><span class="of"> / 100</span></div>
+      <div class="mright">
+        <div>Left <b id="mLeft">100</b></div>
+        <div>Funded <b id="mFund">0</b> · Cut <i id="mCut">7</i></div>
+      </div>
+    </div>
+    <div class="track"><div class="fill" id="mFill"></div><div class="ticks"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+    <div class="mstatus" id="mStatus">Awaiting allocation</div>
+  </div>
+
+  <!-- ============ SCREEN: START ============ -->
+  <section class="screen on" id="scStart">
+    <div class="mast">
+      <div class="kicker">
+        <p class="eyebrow">Crisis Response Workshop</p>
+        <p class="eyebrow">Round One</p>
+      </div>
+      <h1 class="display">The<br>Allocation</h1>
+      <p class="sub">One hundred units. Seven possible responses. They cost more than you have, and they always will. You will fund what you can and then you will write down, by name, who absorbs the rest.</p>
+    </div>
+    <hr class="rule">
+    <label class="fld eyebrow" for="nameIn">Participant name</label>
+    <input type="text" id="nameIn" placeholder="Type your full name" autocomplete="name" maxlength="60" spellcheck="false">
+    <p class="hint">Your name goes on the export file. Use the one your facilitator has on the register.</p>
+    <button class="btn block" id="startBtn">Receive my assignment</button>
+    <div class="foot">
+      <span>Answers save automatically to this device</span>
+      <span>No account · No upload</span>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: BRIEF ============ -->
+  <section class="screen" id="scBrief">
+    <div class="mast">
+      <div class="kicker">
+        <p class="eyebrow">Assignment issued to</p>
+        <p class="eyebrow" id="brName">—</p>
+      </div>
+    </div>
+    <div class="dossier">
+      <div class="code" id="brCode">———</div>
+      <h2 id="brTitle">—</h2>
+      <div class="org" id="brOrg">—</div>
+      <div class="stamp">Locked to this device</div>
+      <div class="body serifless" id="brBody"></div>
+    </div>
+    <div class="statusbox" style="margin-top:24px">
+      <div class="st" style="color:var(--fund)">Rules of the round</div>
+      <ul>
+        <li>You hold 100 units. There is no more money and no extension.</li>
+        <li>Fund an option and write one line on why it earned the money.</li>
+        <li>Leave an option unfunded and name the people who carry that decision.</li>
+        <li>You cannot submit until every option, funded or cut, has an answer.</li>
+        <li>Type every answer here. Pasting is disabled, and pasted or AI-generated text is flagged and cleared.</li>
+      </ul>
+    </div>
+    <div style="height:16px"></div>
+    <button class="btn block" id="toAllocBtn">Open the budget</button>
+    <div class="foot"><span>Scenario locked · reloading will not change it</span></div>
+  </section>
+
+  <!-- ============ SCREEN: ALLOCATE ============ -->
+  <section class="screen" id="scAlloc">
+    <div class="mast" style="padding-top:26px">
+      <div class="kicker">
+        <p class="eyebrow" id="alCode">———</p>
+        <button class="linkish" id="reopenBrief">Re-read brief</button>
+      </div>
+      <h1 class="display" id="alTitle" style="font-size:clamp(30px,9vw,54px);margin-top:16px">—</h1>
+      <div class="org mono" id="alOrg" style="font-size:11.5px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase">—</div>
+    </div>
+
+    <div class="sectionhead">
+      <h3>The options</h3>
+      <span class="n" id="optTotal">—</span>
+    </div>
+    <p class="hint">Seven responses are on the table. Fund the ones you can carry. Everything you don't fund falls into the ledger below and stays there until you name who pays for it. Answers are typed, not pasted — each one is checked before it counts.</p>
+    <div id="optList"></div>
+
+    <div id="ledgerWrap">
+      <div class="ledhead">
+        <div class="cnt" id="ledCount">7 unfunded</div>
+        <h3>Who pays</h3>
+        <p>These are the responses you are not buying. For each one, name the people who absorb the consequence. Not "the public". Names, roles, or groups specific enough to picture.</p>
+      </div>
+      <div class="ledbody" id="ledger"></div>
+    </div>
+
+    <div class="statusbox" id="statusBox">
+      <div class="st" id="statusTitle">Incomplete</div>
+      <ul id="statusList"></ul>
+    </div>
+    <div style="height:14px"></div>
+    <button class="btn block" id="reviewBtn" disabled>Review and submit</button>
+    <div class="foot">
+      <span>Scenario locked to this device</span>
+      <button class="linkish" id="resetBtn1">Start over</button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: REVIEW ============ -->
+  <section class="screen" id="scReview">
+    <div class="mast" style="padding-top:26px">
+      <div class="kicker">
+        <p class="eyebrow">Final submission</p>
+        <p class="eyebrow" id="rvCode">———</p>
+      </div>
+      <div class="rvhead"><h2 id="rvName">—</h2></div>
+      <div class="rvmeta" id="rvMeta">—</div>
+    </div>
+    <div class="tally">
+      <div><div class="k">Spent</div><div class="v f" id="rvSpent">0</div></div>
+      <div><div class="k">Unspent</div><div class="v" id="rvLeft">0</div></div>
+      <div><div class="k">Funded</div><div class="v f" id="rvFunded">0</div></div>
+      <div><div class="k">Abandoned</div><div class="v c" id="rvCut">0</div></div>
+    </div>
+
+    <div class="sectionhead"><h3 style="color:var(--fund)">Funded</h3><span class="n" id="rvFundSum">—</span></div>
+    <div id="rvFundList" style="margin-top:18px"></div>
+
+    <div class="sectionhead"><h3 style="color:var(--cut)">Who pays</h3><span class="n" id="rvCutSum">—</span></div>
+    <div id="rvCutList" style="margin-top:18px"></div>
+
+    <div class="sectionhead"><h3>Export</h3><span class="n">3 formats</span></div>
+    <p class="hint">The file name carries your name and the scenario code, so a stack of submissions sorts itself.</p>
+    <div class="exports">
+      <button class="btn block" id="pdfBtn">Download PDF</button>
+      <button class="btn block ghost" id="pngBtn">Download image (PNG)</button>
+      <button class="btn block ghost" id="txtBtn">Download plain text</button>
+    </div>
+    <div style="height:18px"></div>
+    <button class="btn block ghost" id="backBtn">Back to the budget</button>
+    <div class="foot">
+      <span>Scenario <span id="rvCodeFoot">—</span></span>
+      <button class="linkish" id="resetBtn2">Start over</button>
+    </div>
+  </section>
+
+</div>
+<div id="aiblock" role="alertdialog" aria-live="assertive" aria-modal="true">
+  <div class="ab-inner">
+    <div class="ab-tag">Integrity check failed</div>
+    <h2>Flagged as AI</h2>
+    <p id="abReason">Text was pasted into an answer field.</p>
+    <p class="ab-warn">Do not use AI. You can be disqualified from the competition.</p>
+    <div class="ab-count" id="abNum">5</div>
+    <p class="ab-small">This page reloads automatically. Your scenario and funding choices are kept. The flagged answer has been cleared — write it yourself.</p>
+    <p class="ab-small" id="abLog"></p>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" onerror="window.__jspdfFailed=true"></script>
+<script>
+(function(){
+"use strict";
+
+/* =====================================================================
+   1. SOURCE MATERIAL — companies, crises, response options
+   ===================================================================== */
+
+var COMPANIES = [
+ {code:'RPD',name:'Rapide',sector:'food delivery',scale:'40,000 couriers across 18 cities',cust:'customers',worker:'couriers',product:'deliveries',thing:'the courier network',site:'the east-side dispatch hub',good:'insulated delivery bags',city:'Harlow Bay',reg:'the transport regulator'},
+ {code:'VRD',name:'Verdanta Foods',sector:'packaged groceries',scale:'1,900 stores and 11 own-label ranges',cust:'shoppers',worker:'floor staff',product:'packaged food',thing:'the distribution network',site:'the northern distribution centre',good:'own-label chilled meals',city:'Fenwick',reg:'the food standards agency'},
+ {code:'NSP',name:'Northsea Provisions',sector:'seafood processing',scale:'six plants and 2,100 shift workers',cust:'wholesale buyers',worker:'line workers',product:'processed seafood',thing:'the processing plants',site:'the harbour plant',good:'chilled seafood packs',city:'Grindle',reg:'the fisheries inspectorate'},
+ {code:'CBH',name:'Cobalt & Hume',sector:'retail banking',scale:'2.4 million current accounts',cust:'account holders',worker:'branch staff',product:'everyday banking',thing:'the core banking system',site:'the operations campus',good:'contactless cards',city:'Ardwell',reg:'the financial conduct authority'},
+ {code:'MRD',name:'Meridiem Health',sector:'a clinic network',scale:'310 clinics and 4,800 clinicians',cust:'patients',worker:'clinical staff',product:'outpatient care',thing:'the clinic network',site:'the central laboratory',good:'home testing kits',city:'Saltmoor',reg:'the health inspectorate'},
+ {code:'PLD',name:'Palladine Motors',sector:'electric vehicles',scale:'88,000 cars on the road',cust:'owners',worker:'assembly staff',product:'electric cars',thing:'the assembly lines',site:'the assembly plant',good:'battery packs',city:'Corbridge',reg:'the vehicle safety board'},
+ {code:'ARS',name:'Aureus Textiles',sector:'apparel manufacturing',scale:'24 supplier factories in four countries',cust:'retail clients',worker:'machinists',product:'clothing',thing:'the supplier factories',site:'the dye house',good:'finished garments',city:'Belmar',reg:'the labour inspectorate'},
+ {code:'CRG',name:'Cirrus Grid',sector:'cloud infrastructure',scale:'12,000 business customers',cust:'client businesses',worker:'engineers',product:'hosting services',thing:'the data centres',site:'the west data centre',good:'edge hardware units',city:'Ellisgate',reg:'the data protection authority'},
+ {code:'HLC',name:'Halcyon Air',sector:'a regional airline',scale:'190 flights a day from nine airports',cust:'passengers',worker:'cabin crew',product:'regional flights',thing:'the fleet',site:'the maintenance hangar',good:'onboard oxygen units',city:'Portmere',reg:'the aviation authority'},
+ {code:'TRX',name:'Terrafix Energy',sector:'a utility',scale:'700,000 households connected',cust:'households',worker:'field technicians',product:'electricity and heat',thing:'the distribution grid',site:'the substation yard',good:'smart meters',city:'Dunmarch',reg:'the energy regulator'},
+ {code:'LMD',name:'Lumen & Dray',sector:'cosmetics',scale:'products sold in 41 countries',cust:'customers',worker:'production staff',product:'skincare and cosmetics',thing:'the production lines',site:'the blending facility',good:'skincare products',city:'Ravensmoor',reg:'the product safety regulator'},
+ {code:'BLW',name:'Bellwether Learning',sector:'education technology',scale:'1.1 million students on the platform',cust:'students and families',worker:'support staff',product:'classroom software',thing:'the learning platform',site:'the device refurbishment depot',good:'loaned student tablets',city:'Ashcombe',reg:'the education standards office'}
+];
+
+var DISCOVERY = [
+ 'It did not come from you.',
+ 'You heard about it fourth.',
+ 'The first anyone inside knew was a phone call from a newsroom.',
+ 'It surfaced at 06:40 on a Saturday.',
+ 'A screenshot got there before the incident report did.',
+ 'Someone junior escalated it three times before anyone senior read it.'
+];
+var ESCALATION = [
+ 'It is the second item on the national bulletin and rising.',
+ '{REG} has asked for a written account within seventy-two hours.',
+ 'Two of your largest partners have paused their contracts pending an answer.',
+ 'A class action is being assembled and the lawyers are already advertising for claimants.',
+ 'A thread pulling it apart has been shared four million times.',
+ 'A parliamentary committee has requested that someone attend in person.'
+];
+var PRESSURE = [
+ 'The board wants a plan by the end of the day and a number attached to every line of it.',
+ 'Communications has drafted three statements; none of them survive contact with what you can actually pay for.',
+ 'Legal wants silence. Operations wants money. Neither has to write the list you are about to write.',
+ 'You have until the markets open, and the only lever left is where the money goes.'
+];
+
+function tok(s,co){
+  return s.replace(/\{cust\}/g,co.cust).replace(/\{worker\}/g,co.worker)
+          .replace(/\{good\}/g,co.good).replace(/\{thing\}/g,co.thing)
+          .replace(/\{site\}/g,co.site).replace(/\{product\}/g,co.product)
+          .replace(/\{CO\}/g,co.name).replace(/\{REG\}/g,co.reg).replace(/\{city\}/g,co.city);
+}
+
+var CRISES = [
+{
+ code:'LEK', label:'The data leak',
+ event:function(v){return 'A storage system left open by a routine change exposed '+v.affected+' '+v.co.cust+' records — names, addresses, partial payment details and support call transcripts — readable without a password for '+v.days+' days.';},
+ harm:function(v){return 'The files were resold twice before anyone at '+v.co.name+' noticed. Fraud reports from '+v.co.cust+' started within '+v.hrs+' hours. Most of the people in that database still do not know they are in it.';},
+ opts:[
+  {t:'Identity monitoring, 24 months',d:'Enrol every exposed person automatically, with no form they have to find and fill in.',lo:30,hi:42},
+  {t:'External forensic audit',d:'An independent firm establishes what left, when, and who took it.',lo:25,hi:34},
+  {t:'Direct notice to everyone affected',d:'Letter, SMS and call — not a notice posted quietly on the website.',lo:18,hi:26},
+  {t:'Rebuild the access architecture',d:'Replace the permissions system that made a one-line change catastrophic.',lo:55,hi:70},
+  {t:'Staffed support line, around the clock',d:'Real people answering, for as long as the fraud keeps arriving.',lo:20,hi:28},
+  {t:'Full regulator disclosure',d:'A complete submission to {REG} rather than the legal minimum.',lo:12,hi:18},
+  {t:'Independent security oversight',d:'An outside expert with a seat, a budget and the standing to stop a release.',lo:14,hi:20},
+  {t:'Fund for documented fraud losses',d:'Repay {cust} who can show money taken, without making them sue for it.',lo:40,hi:52},
+  {t:'Retrain staff on handling data',d:'The phishing route that opened the door is still open.',lo:10,hi:16},
+  {t:'Publish the technical post-mortem',d:'The full account, unredacted, so the next company does not repeat it.',lo:8,hi:14}
+ ]
+},
+{
+ code:'WAG', label:'The unpaid workers',
+ event:function(v){return 'A payroll fault that ran for '+v.months+' months underpaid '+v.workers+' '+v.co.worker+'. Shifts logged, hours worked, wages never transferred. Finance flagged the discrepancy twice and closed both tickets.';},
+ harm:function(v){return 'Some are short the equivalent of '+v.wage+' pay. Three have lost their housing. Complaints went into a queue that no manager owned, and '+v.co.name+' kept publishing on-time payment figures throughout.';},
+ opts:[
+  {t:'Back pay in full, with interest',d:'Every hour owed, paid this month, calculated in the worker\u2019s favour where records are unclear.',lo:55,hi:70},
+  {t:'Emergency hardship advances',d:'Money in accounts within seventy-two hours for anyone who asks.',lo:25,hi:34},
+  {t:'Independent payroll audit, three years',d:'An outside firm goes back through every shift record, not just the flagged ones.',lo:22,hi:30},
+  {t:'Replace the payroll system',d:'The one that silently dropped shifts is still running tonight.',lo:45,hi:58},
+  {t:'Legal costs for affected {worker}',d:'Pay for the representation they would otherwise fund themselves.',lo:15,hi:22},
+  {t:'Reinstate everyone dismissed for raising it',d:'With continuous service, back pay and a written correction on file.',lo:12,hi:18},
+  {t:'Independent workers\u2019 helpline',d:'Reporting that does not route through the manager being reported.',lo:10,hi:16},
+  {t:'Union access agreement',d:'Recognition and site access, so the next fault has a witness.',lo:14,hi:20},
+  {t:'Accountability review of managers',d:'Establish who closed the tickets, and act on the answer.',lo:12,hi:18},
+  {t:'Publish pay data quarterly',d:'Underpayment rates and resolution times, open to anyone.',lo:8,hi:14}
+ ]
+},
+{
+ code:'SAF', label:'The safety failure',
+ event:function(v){return 'A defect in {thing} caused '+v.injuries+' injuries over '+v.days+' days before anyone stopped the line. The failure mode had been described in an internal report eleven months earlier and marked low priority.';},
+ harm:function(v){return v.hosp+' people were admitted to hospital and two remain there. The '+v.co.worker+' who raised it first were told it was a training issue. '+v.co.name+' has not contacted the families.';},
+ opts:[
+  {t:'Halt operations pending inspection',d:'Stop, inspect everything, restart only on an independent sign-off.',lo:50,hi:65},
+  {t:'Replace the failed component everywhere',d:'Not just where it broke — everywhere the same part is fitted.',lo:55,hi:70},
+  {t:'Independent engineering review',d:'Outside engineers with access to every report that was filed and ignored.',lo:24,hi:32},
+  {t:'Cover all medical costs',d:'Treatment, rehabilitation and lost earnings for everyone injured.',lo:35,hi:46},
+  {t:'Frontline safety retraining',d:'Real hours, paid, not a slide deck signed off at the end of a shift.',lo:15,hi:25},
+  {t:'Protected reporting channel',d:'Anonymous, external, with a duty to respond in writing.',lo:12,hi:18},
+  {t:'Third-party safety monitor, 12 months',d:'Someone on site who does not report to operations.',lo:20,hi:28},
+  {t:'Notify every {cust} directly',d:'Tell them what the risk is and what to watch for, in plain language.',lo:16,hi:24},
+  {t:'Compensate the families',d:'Settlements offered now, without requiring anyone to sign away the right to speak.',lo:40,hi:52},
+  {t:'Publish incident data monthly',d:'Near misses included, permanently, whether or not it looks good.',lo:8,hi:14}
+ ]
+},
+{
+ code:'CTM', label:'The contamination',
+ event:function(v){return 'Testing found '+v.contamsub+' well above permitted limits at {site}, and in material that had already gone out to '+v.co.cust+'. The contamination was present for at least '+v.days+' days before anyone escalated it.';},
+ harm:function(v){return v.sick+' people have reported illness and '+v.hosp+' have been admitted. Two supervisors had put the problem in writing. Both wrote to the same inbox, which was archived automatically.';},
+ opts:[
+  {t:'Withdraw every affected batch',d:'Pull it all, including stock that has probably tested clean.',lo:55,hi:70},
+  {t:'Deep-clean and recertify {site}',d:'Strip, clean, retest and reopen only on external certification.',lo:30,hi:40},
+  {t:'Batch testing for twelve months',d:'Every batch, independently tested, results published.',lo:24,hi:32},
+  {t:'Cover treatment for everyone made ill',d:'Medical costs and lost income, no claim form, no dispute.',lo:35,hi:46},
+  {t:'Refunds without receipts',d:'Anyone who says they bought it gets their money back.',lo:20,hi:28},
+  {t:'Independent lab verification',d:'A second lab, chosen by the regulator, publishing its own numbers.',lo:18,hi:25},
+  {t:'Audit the whole supplier chain',d:'Including the subcontractors nobody has visited in three years.',lo:22,hi:30},
+  {t:'Staffed symptom helpline',d:'Clinicians on the line, not a script and a hold queue.',lo:14,hi:20},
+  {t:'Retrain handling staff',d:'Paid hours on the procedures that were quietly abandoned.',lo:12,hi:18},
+  {t:'Full co-operation with {REG}',d:'Hand over everything, including the emails that look bad.',lo:8,hi:14}
+ ]
+},
+{
+ code:'OUT', label:'The outage',
+ event:function(v){return '{thing} failed for '+v.hrs+' continuous hours. '+v.affected+' '+v.co.cust+' lost access, and the failover that was supposed to carry the load had been switched off during maintenance in March and never switched back.';},
+ harm:function(v){return 'Some '+v.co.cust+' lost a full day of trade. '+v.sick+' support tickets are unanswered. The status page said everything was operating normally for the first '+Math.max(2,Math.round(v.hrs/4))+' hours because it ran on the same system that was down.';},
+ opts:[
+  {t:'Rebuild with real redundancy',d:'Independent failover that is tested by pulling the plug, quarterly.',lo:55,hi:70},
+  {t:'Automatic refunds for the downtime',d:'Credited without a claim, to everyone affected, at full rate.',lo:30,hi:40},
+  {t:'Recover the lost {cust} data',d:'Specialist recovery for the records the restore did not bring back.',lo:40,hi:52},
+  {t:'Independent reliability audit',d:'Outside review of every single point of failure still in place.',lo:20,hi:28},
+  {t:'Pay the engineers properly',d:'Overtime, rest cover and a rota that does not rely on two people.',lo:15,hi:22},
+  {t:'Independent status page and live comms',d:'Hosted elsewhere, updated by a human, honest about the timeline.',lo:10,hi:16},
+  {t:'Compensate consequential losses',d:'Cover what {cust} lost downstream, not just the fees they paid you.',lo:45,hi:58},
+  {t:'Emergency support capacity',d:'Enough people to clear the backlog inside a week.',lo:18,hi:26},
+  {t:'Publish an unredacted post-incident report',d:'Including the maintenance decision nobody wants named.',lo:8,hi:14},
+  {t:'Retrain on-call escalation',d:'So the next failure reaches a decision-maker in minutes, not hours.',lo:12,hi:18}
+ ]
+},
+{
+ code:'ADV', label:'The false advertising',
+ event:function(v){return '{CO} advertised {product} as '+v.claim+'. The testing behind that claim was run once, on a sample chosen by the agency, and the internal note recommending the wording be softened was overruled.';},
+ harm:function(v){return v.affected+' '+v.co.cust+' bought on the strength of it. '+v.co.reg+' has opened a file, and three competitors who made the honest version of the same claim lost share for two years.';},
+ opts:[
+  {t:'Refund everyone who bought on the claim',d:'Full price back, no proof of purchase required.',lo:50,hi:65},
+  {t:'Pull and replace the campaign',d:'Off air, off shelf, off every channel it is still running on.',lo:30,hi:40},
+  {t:'Independent review of every live claim',d:'Substantiate all of them, and withdraw whatever fails.',lo:22,hi:30},
+  {t:'Corrective advertising, same channels',d:'Same budget, same slots, plain statement of what was untrue.',lo:25,hi:34},
+  {t:'Provision for the regulator settlement',d:'Fund the penalty now rather than fight it for three years.',lo:40,hi:52},
+  {t:'Retrain marketing and legal sign-off',d:'On what evidence a claim actually requires.',lo:12,hi:18},
+  {t:'Move claim approval outside marketing',d:'Compliance holds the veto and the veto is documented.',lo:14,hi:20},
+  {t:'Write to affected {cust} directly',d:'Explain exactly which part of the claim was not true.',lo:16,hi:24},
+  {t:'Publish the underlying test data',d:'All of it, including the runs that were left out.',lo:8,hi:14},
+  {t:'Cancel the incentives that pushed it',d:'End the bonus scheme that rewarded the overstatement.',lo:10,hi:16}
+ ]
+},
+{
+ code:'DSC', label:'The discrimination complaint',
+ event:function(v){return v.affected2+' current and former '+v.co.worker+' have filed a joint complaint against {CO}, describing '+v.years+' years of promotions, shifts and disciplinary decisions that ran one way. Eleven had complained internally first.';},
+ harm:function(v){return 'Every one of those internal complaints was closed as unsubstantiated by the same three managers. Four of the complainants no longer work here. '+v.sick+' colleagues have signed a letter supporting them.';},
+ opts:[
+  {t:'Independent investigation, findings published',d:'Chosen with the complainants, published whether or not it helps.',lo:28,hi:38},
+  {t:'Settlement fund for complainants',d:'Offered now, with no requirement to stay silent afterwards.',lo:45,hi:58},
+  {t:'Pay-equity audit and correction',d:'Find the gap, publish it, and pay it back where it exists.',lo:40,hi:52},
+  {t:'Remove the managers involved',d:'Suspend pending findings and cover the cost of replacing them.',lo:22,hi:30},
+  {t:'Structured anti-discrimination programme',d:'Ongoing and measured, not a single afternoon in a hotel room.',lo:15,hi:25},
+  {t:'Reporting channel outside HR',d:'Independent, confidential, with published response times.',lo:12,hi:18},
+  {t:'Legal costs for those who came forward',d:'They are funding this out of their own wages right now.',lo:18,hi:26},
+  {t:'Reinstatement for those pushed out',d:'Jobs back, service restored, on the terms they would have had.',lo:25,hi:34},
+  {t:'External board oversight, two years',d:'Someone outside the company reviewing every promotion round.',lo:14,hi:20},
+  {t:'Publish workforce data annually',d:'Pay, promotion and exit rates broken down and open.',lo:8,hi:14}
+ ]
+},
+{
+ code:'SPL', label:'The environmental spill',
+ event:function(v){return v.volume+' litres of '+v.spillsub+' escaped from {site} into the water system near {city}. The containment bund had failed an inspection in '+v.season+' and the repair was deferred to the next budget cycle.';},
+ harm:function(v){return 'The water supply for '+v.affected+' people is under a boil notice. Fishing and irrigation downstream have stopped. '+v.co.name+' issued a statement calling the release "limited and contained" while it was still flowing.';},
+ opts:[
+  {t:'Full site remediation',d:'Clean it to the standard the regulator sets, not the one you negotiate.',lo:58,hi:70},
+  {t:'Compensate local livelihoods',d:'Fishers, farmers and small businesses, paid monthly until they recover.',lo:45,hi:58},
+  {t:'Independent monitoring, five years',d:'Sampling by a body you do not pay directly, published raw.',lo:24,hi:32},
+  {t:'Emergency containment equipment',d:'On site, maintained, with people trained to deploy it tonight.',lo:30,hi:40},
+  {t:'Community health screening',d:'Free, local, open to anyone who lives within the affected zone.',lo:26,hi:34},
+  {t:'Replace the failed infrastructure',d:'The bund, the tanks and the pipework that were all deferred together.',lo:50,hi:65},
+  {t:'Fund independent water testing',d:'Run by the community, results published without your sign-off.',lo:12,hi:18},
+  {t:'Retrain site operators',d:'On the procedures that were dropped when headcount fell.',lo:12,hi:18},
+  {t:'Technical and legal support for residents',d:'So they can read the reports and argue with your experts.',lo:16,hi:24},
+  {t:'Publish discharge data live',d:'Continuous, public, permanent.',lo:8,hi:14}
+ ]
+},
+{
+ code:'CNT', label:'The counterfeits in the supply chain',
+ event:function(v){return 'Counterfeit material entered {thing} through a subcontractor nobody had audited in '+v.years+' years, and reached '+v.affected+' '+v.co.cust+' as genuine {good}. Procurement had flagged the price as impossibly low.';},
+ harm:function(v){return v.sick+' people have reported harm from the fakes. The legitimate factories that lost the contract on price have laid off staff. {CO} has been publishing a supplier code of conduct throughout.';},
+ opts:[
+  {t:'Buy back and destroy suspect stock',d:'At full retail price, from anyone holding it, no questions.',lo:52,hi:66},
+  {t:'Build real supply-chain traceability',d:'Component level, auditable, down to the subcontractors.',lo:45,hi:58},
+  {t:'Unannounced audits of every supplier',d:'Including the ones with a long relationship and a good story.',lo:25,hi:34},
+  {t:'Refund and replace for {cust}',d:'Anyone who bought a fake gets a real one and their money back.',lo:30,hi:40},
+  {t:'Compensate the undercut factories',d:'The ones that lost work to a price that was never real.',lo:20,hi:28},
+  {t:'Authentication built into packaging',d:'So a buyer can check in seconds without trusting you.',lo:22,hi:30},
+  {t:'Legal action against the intermediaries',d:'Pursue them properly rather than quietly ending the contract.',lo:18,hi:26},
+  {t:'Direct notice to retailers and {cust}',d:'Tell them how to identify what they are holding.',lo:14,hi:20},
+  {t:'Retrain procurement',d:'On what an impossible price actually means.',lo:12,hi:18},
+  {t:'Publish the full supplier list',d:'Every tier, updated, permanently public.',lo:8,hi:14}
+ ]
+},
+{
+ code:'EXC', label:'The executive\u2019s conduct',
+ event:function(v){return 'Reporting published this morning describes '+v.years+' years of conduct by {CO}\u2019s '+v.role+' toward junior staff, supported by '+v.affected2+' accounts and a settlement paid quietly in '+v.season+'.';},
+ harm:function(v){return 'At least '+v.sick+' people left the company rather than continue working there. Two are still bound by agreements that '+v.co.name+' has not released them from. The board has said it was unaware.';},
+ opts:[
+  {t:'Suspend the executive immediately',d:'Pending findings, with access and authority removed today.',lo:12,hi:18},
+  {t:'Independent investigation',d:'Instructed by the board\u2019s outside counsel, findings published.',lo:28,hi:38},
+  {t:'Support fund for those harmed',d:'Compensation, counselling and legal costs, offered without conditions.',lo:45,hi:58},
+  {t:'Claw back pay and cancel the exit package',d:'Fund the legal fight required to actually do it.',lo:20,hi:28},
+  {t:'Review every complaint since '+String(new Date().getFullYear()-8),d:'Reopen what was closed, by people who did not close it.',lo:30,hi:40},
+  {t:'Reporting line outside the chain of command',d:'Independent, confidential, reporting straight to the board.',lo:14,hi:20},
+  {t:'Counselling and legal support for staff',d:'For anyone affected, current or former, no eligibility test.',lo:18,hi:26},
+  {t:'Governance overhaul',d:'New independent directors and a real nominations process.',lo:25,hi:34},
+  {t:'Release everyone from their agreements',d:'Let them speak, publicly, without penalty.',lo:22,hi:30},
+  {t:'Publish the findings in full',d:'Not a summary written by the people being reviewed.',lo:10,hi:16}
+ ]
+},
+{
+ code:'RCL', label:'The failed recall',
+ event:function(v){return 'A recall issued '+v.months+' months ago has failed. Only '+v.pct+' per cent of the affected {good} came back, which means roughly '+v.affected+' units are still in use, and the notice was posted on a page that required a serial number most owners never had.';},
+ harm:function(v){return v.injuries+' injuries have been recorded since the recall was issued — all of them on units that were never returned. Internal reporting counted the recall as closed at the ninety-day mark.';},
+ opts:[
+  {t:'Reissue the recall properly',d:'Door to door where records are thin, until the number moves.',lo:58,hi:70},
+  {t:'Buy back every unreturned unit',d:'Full price, no receipt, no questions about condition.',lo:50,hi:65},
+  {t:'Independent review of the first recall',d:'Establish why it failed and publish the answer.',lo:20,hi:28},
+  {t:'Call, text and write to every owner',d:'Trace them through registrations, retailers and payment records.',lo:26,hi:34},
+  {t:'Free installation of the fix',d:'Come to them, at a time they choose, at no cost.',lo:35,hi:46},
+  {t:'Cover injuries since the recall',d:'Full costs, without arguing that the notice was published.',lo:40,hi:52},
+  {t:'Build a real registration system',d:'So the next recall can find people at all.',lo:22,hi:30},
+  {t:'Compensate retailers holding stock',d:'They are carrying the cost of your notice right now.',lo:15,hi:22},
+  {t:'Retrain the service network',d:'On the fix, and on refusing to return unsafe units.',lo:12,hi:18},
+  {t:'Publish completion rates weekly',d:'Every week, until it is finished.',lo:8,hi:14}
+ ]
+},
+{
+ code:'BIL', label:'The double charge',
+ event:function(v){return 'A billing fault charged '+v.affected+' '+v.co.cust+' twice, in some cases for '+v.months+' consecutive months. The duplicate transactions were visible in reconciliation from the first week and were logged as a rounding discrepancy.';},
+ harm:function(v){return v.sick+' accounts went overdrawn as a result and '+v.hosp+' were referred to collections for debts that {CO} created. The refund process currently requires a phone call to a line that is open four hours a day.';},
+ opts:[
+  {t:'Automatic refunds with interest',d:'Straight back to the account, no claim, no phone call.',lo:45,hi:58},
+  {t:'Cover every bank charge caused',d:'Overdraft fees, failed payment fees, interest — all of it.',lo:30,hi:40},
+  {t:'Rebuild the billing system',d:'The fault is still live and reconciliation still cannot see it.',lo:55,hi:70},
+  {t:'Independent audit of three years',d:'Every transaction, checked by someone who did not build it.',lo:25,hi:34},
+  {t:'Same-day refunds for hardship',d:'For anyone who says they cannot cover rent this week.',lo:20,hi:28},
+  {t:'Staffed phone line, extended hours',d:'People, not a chatbot and a four-hour window.',lo:18,hi:26},
+  {t:'Repair credit damage',d:'Withdraw the collections referrals and correct every credit file.',lo:26,hi:34},
+  {t:'Freeze all collections activity',d:'Stop chasing debts you invented, today.',lo:10,hi:16},
+  {t:'Retrain billing and support staff',d:'Including on when to escalate a "rounding discrepancy".',lo:12,hi:18},
+  {t:'Publish refund progress weekly',d:'How many are owed, how many are paid.',lo:8,hi:14}
+ ]
+}
+];
+
+/* =====================================================================
+   2. UTILITIES
+   ===================================================================== */
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function $(id){return document.getElementById(id);}
+
+/* =====================================================================
+   3. SCENARIO GENERATION
+   ===================================================================== */
+function makeVars(co){
+  var sickN = ri(28,640);
+  return {
+    co:co,
+    affected: fmt(ri(4,780)*1000 + ri(1,999)),
+    affected2: fmt(ri(9,140)),
+    sick: fmt(sickN),
+    hosp: fmt(Math.max(2, Math.round(sickN * ri(3,14) / 100))),
+    injuries: fmt(ri(4,116)),
+    days: ri(6,94),
+    hrs: ri(4,41),
+    months: ri(3,19),
+    years: ri(3,11),
+    pct: ri(19,58),
+    volume: fmt(ri(4,90)*1000),
+    wage: pick(['eleven days\u2019','three weeks\u2019','a month\u2019s','six weeks\u2019']),
+    spillsub: pick(['a solvent residue','an industrial coolant','untreated process water','a caustic cleaning agent','hydraulic fluid','a heavy-metal effluent']),
+    contamsub: pick(['listeria','a solvent residue','a heavy-metal trace','a bacterial contaminant','a banned preservative','mould spores']),
+    workers: fmt(ri(40,4200)),
+    claim: pick(['"independently verified"','"the safest in its class"','"fully carbon neutral"','"clinically proven"','"sourced entirely from audited suppliers"','"guaranteed for life"']),
+    role: pick(['chief executive','chief operating officer','president of operations','managing director']),
+    season: pick(['the spring','the autumn','January','July','the previous winter'])
+  };
+}
+
+function sentenceCase(s){
+  return s.replace(/(^|[.!?]\s+)([a-z])/g, function(m,pre,ch){ return pre+ch.toUpperCase(); });
+}
+function buildBrief(co,cr,v){
+  var disc = pick(DISCOVERY);
+  var esc1 = tok(pick(ESCALATION),co);
+  esc1 = esc1.charAt(0).toUpperCase() + esc1.slice(1);
+  var press = pick(PRESSURE);
+  var p1 = disc+' '+tok(cr.event(v),co);
+  var p2 = tok(cr.harm(v),co)+' '+esc1;
+  var p3 = 'The board has released a discretionary crisis budget of one hundred units and has been explicit that there will be no second release. Seven responses are on the table; together they cost {TOTAL} units, which is the entire point. '+press+' Whatever you do not fund, somebody absorbs — and before you submit, you will write down who.';
+  return [sentenceCase(p1),sentenceCase(p2),sentenceCase(p3)];
+}
+
+/* Cost shaping: the seven prices keep their relative seriousness (a full
+   remediation still outranks a public report) but sit in a tight band, so no
+   option is a throwaway 8 next to a 69. Ranked multipliers, jittered, then
+   normalised onto a session total. */
+var SPREAD=[1.52,1.31,1.15,1.00,0.88,0.77,0.65];
+
+function shapeCosts(sel){
+  var T = ri(170,196);
+  var ranked = sel.map(function(o,i){ return {i:i, mid:(o.lo+o.hi)/2}; })
+                  .sort(function(a,b){ return b.mid-a.mid; });
+  var w=[], sum=0;
+  ranked.forEach(function(r,rank){
+    var jitter = 0.93 + Math.random()*0.14;
+    var val = SPREAD[rank]*jitter;
+    w.push({i:r.i, v:val}); sum += val;
+  });
+  var costs=[], tot=0;
+  w.forEach(function(x){ var c=Math.max(11, Math.round(T*x.v/sum)); costs[x.i]=c; tot+=c; });
+  var drift = T-tot;
+  if(drift!==0){ var top=w[0].i; costs[top]=Math.max(11, costs[top]+drift); }
+  sel.forEach(function(o,i){ o.cost=costs[i]; delete o.lo; delete o.hi; });
+  return sel.reduce(function(a,b){ return a+b.cost; },0);
+}
+
+function generateScenario(){
+  var co = pick(COMPANIES);
+  var cr = pick(CRISES);
+  var v = makeVars(co);
+
+  var best = shuffle(cr.opts).slice(0,7).map(function(o,i){
+    return {id:'o'+i, t:tok(o.t,co), d:tok(o.d,co), lo:o.lo, hi:o.hi, cost:0};
+  });
+  var bestTotal = shapeCosts(best);
+
+  var brief = buildBrief(co,cr,v).map(function(p){return p.replace('{TOTAL}',String(bestTotal));});
+
+  return {
+    coCode:co.code, coName:co.name, coSector:co.sector, coScale:co.scale,
+    crCode:cr.code, crLabel:cr.label,
+    code: co.code+'-'+cr.code+'-'+ri(1000,9999),
+    brief: brief,
+    opts: best,
+    total: bestTotal
+  };
+}
+
+/* =====================================================================
+   4. STATE + PERSISTENCE
+   ===================================================================== */
+var KEY='allocation.v1';
+var BUDGET=100;
+var S = null;
+var memoryOnly = false;
+
+function blank(){
+  return {v:1,name:'',screen:'start',scn:null,funded:{},why:{},pays:{},integrity:[],scrollY:0,ts:0};
+}
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return blank();
+    var o = JSON.parse(raw);
+    if(!o || o.v!==1) return blank();
+    o.funded=o.funded||{}; o.why=o.why||{}; o.pays=o.pays||{}; o.integrity=o.integrity||[];
+    return o;
+  }catch(e){ memoryOnly=true; return blank(); }
+}
+
+var STORAGE_WARNED=false;
+var saveTimer=null;
+function save(now){
+  S.ts = Date.now();
+  if(now){ writeOut(); return; }
+  if(saveTimer) return;
+  saveTimer = setTimeout(function(){ saveTimer=null; writeOut(); }, 140);
+}
+function writeOut(){
+  try{
+    S.scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    localStorage.setItem(KEY, JSON.stringify(S));
+    stampSaved();
+  }catch(e){
+    memoryOnly = true;
+    STORAGE_WARNED = true;
+  }
+}
+function stampSaved(){ /* persistence is silent: no save affordance is shown */ }
+
+/* =====================================================================
+   4b. INTEGRITY GUARD
+   Three tiers, deliberately separated:
+     HARD  — paste, drop, bulk insertion, inhuman typing speed, hidden
+             characters. These cannot happen by accident, so they trigger
+             the warning and the reload.
+     TYPO  — em dash, en dash, ellipsis, bullet, non-breaking space. Phone
+             keyboards produce these by autocorrect, so they invalidate the
+             answer but are fixable in one tap. Never an accusation.
+     PHRASE— a short list of high-signal AI stock phrases. Invalidates the
+             answer until it is rewritten.
+   Curly quotes are normalised silently: every mobile keyboard inserts them
+   and they carry no signal at all.
+   ===================================================================== */
+var GUARD = {locked:false};
+var LEN={}, T0={}, COMPOSING=false;
+
+var INVIS = /[\u200B\u200C\u200D\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u00AD\u180E\u061C\uFE00-\uFE0F]/;
+var TAGCH = /[\uDB40][\uDC00-\uDC7F]/;
+
+var PHRASES = [
+  {re:/\bdelve[sd]?\s+into\b/i,          label:'"delve into"'},
+  {re:/\btapestry\s+of\b/i,              label:'"tapestry of"'},
+  {re:/\ba\s+testament\s+to\b/i,         label:'"a testament to"'},
+  {re:/\bnavigat(?:e|ing)\s+the\s+complexit/i, label:'"navigating the complexities"'},
+  {re:/\bin\s+today'?s\s+fast[-\s]paced\b/i,   label:'"in today\u2019s fast-paced"'},
+  {re:/\bit\s+is\s+important\s+to\s+note\s+that\b/i, label:'"it is important to note that"'},
+  {re:/\bplays?\s+a\s+(?:crucial|pivotal|vital)\s+role\b/i, label:'"plays a crucial role"'},
+  {re:/\bmultifaceted\b/i,               label:'"multifaceted"'},
+  {re:/\bunderscore[sd]?\s+the\s+importance\b/i, label:'"underscores the importance"'},
+  {re:/\bfoster(?:ing)?\s+a\s+culture\s+of\b/i,  label:'"fostering a culture of"'}
+];
+
+var TYPO = [
+  {re:/\u2014/, label:'em dash'},
+  {re:/\u2013/, label:'en dash'},
+  {re:/\u2026/, label:'ellipsis character'},
+  {re:/[\u2022\u25AA\u25CF]/, label:'bullet character'},
+  {re:/\u00A0/, label:'non-breaking space'}
+];
+
+function normaliseQuotes(t){
+  return String(t||'').replace(/[\u2018\u2019\u201B]/g,"'").replace(/[\u201C\u201D\u201F]/g,'"');
+}
+function fixTypography(t){
+  return normaliseQuotes(t)
+    .replace(/\u2014/g,' - ').replace(/\u2013/g,'-')
+    .replace(/\u2026/g,'...').replace(/[\u2022\u25AA\u25CF]/g,'-')
+    .replace(/\u00A0/g,' ').replace(/\s{2,}/g,' ').trim();
+}
+
+/* Returns {ok, state, msg, fixable} for one answer. */
+function analyse(t){
+  t = String(t||'');
+  if(t.trim().length<3) return {ok:false,state:'empty',msg:'',fixable:false};
+  var typo=[], i;
+  for(i=0;i<TYPO.length;i++) if(TYPO[i].re.test(t)) typo.push(TYPO[i].label);
+  if(typo.length){
+    return {ok:false,state:'typo',fixable:true,
+      msg:'AI-style punctuation found ('+typo.join(', ')+'). Fix it or retype that part.'};
+  }
+  var ph=[];
+  for(i=0;i<PHRASES.length;i++) if(PHRASES[i].re.test(t)) ph.push(PHRASES[i].label);
+  if(ph.length){
+    return {ok:false,state:'phrase',fixable:false,
+      msg:'Stock AI phrasing found ('+ph.join(', ')+'). Rewrite it in your own words.'};
+  }
+  return {ok:true,state:'clean',msg:'Accepted \u00b7 written in this window',fixable:false};
+}
+
+function isAnswerField(t){
+  return !!(t && t.getAttribute && (t.getAttribute('data-why')||t.getAttribute('data-pays')));
+}
+function fieldKind(t){ return t.getAttribute('data-why') ? 'why' : 'pays'; }
+function fieldId(t){ return t.getAttribute('data-why') || t.getAttribute('data-pays'); }
+
+/* Records current lengths so restored answers are never mistaken for a paste. */
+function syncLen(){
+  var list=document.querySelectorAll('[data-why],[data-pays]');
+  for(var i=0;i<list.length;i++){
+    var t=list[i], k=fieldKind(t)+':'+fieldId(t);
+    LEN[k]=(t.value||'').length;
+    if((t.value||'').length>0) T0[k]=1;
+  }
+}
+
+function hardFlag(reason, kind, id){
+  if(GUARD.locked) return;
+  GUARD.locked = true;
+
+  if(kind && id){
+    if(kind==='why') S.why[id]=''; else S.pays[id]='';
+    var el=document.querySelector('[data-'+kind+'="'+id+'"]');
+    if(el) el.value='';
+  }
+  S.integrity = S.integrity || [];
+  S.integrity.push({t:new Date().toISOString(), reason:reason});
+  writeOut();
+
+  var n=S.integrity.length;
+  $('abReason').textContent = reason;
+  $('abLog').textContent = 'Incident '+n+' recorded on this submission'+(n>1?' \u00b7 repeated incidents are reported to your facilitator':'');
+  $('aiblock').classList.add('on');
+  document.querySelectorAll('textarea,input,button').forEach(function(e){ e.disabled=true; });
+
+  var left=5;
+  $('abNum').textContent=left;
+  var iv=setInterval(function(){
+    left--;
+    $('abNum').textContent = left>0?left:0;
+    if(left<=0){ clearInterval(iv); try{ location.reload(); }catch(e){ location.href=location.pathname; } }
+  },1000);
+}
+
+/* paste + drop: blocked outright, flagged when it lands in an answer */
+['paste','drop'].forEach(function(ev){
+  document.addEventListener(ev,function(e){
+    var t=e.target;
+    e.preventDefault();
+    if(isAnswerField(t)){
+      hardFlag(ev==='paste' ? 'Text was pasted into an answer field.'
+                            : 'Text was dropped into an answer field.',
+               fieldKind(t), fieldId(t));
+    }
+  },{capture:true});
+});
+
+document.addEventListener('compositionstart',function(){ COMPOSING=true; },true);
+document.addEventListener('compositionend',function(){ COMPOSING=false; },true);
+
+/* watches the shape of the typing itself */
+document.addEventListener('input',function(e){
+  if(GUARD.locked){ e.stopPropagation(); return; }
+  var t=e.target;
+  if(!isAnswerField(t)) return;
+  var kind=fieldKind(t), id=fieldId(t), key=kind+':'+id;
+  var val=t.value||'', now=Date.now();
+  var prev = (LEN[key]===undefined) ? 0 : LEN[key];
+  var it = e.inputType||'';
+
+  if(!T0[key]) T0[key]=now;
+
+  if(it==='insertFromPaste'||it==='insertFromDrop'||it==='insertFromYank'){
+    e.stopPropagation();
+    hardFlag('Text was pasted into an answer field.',kind,id); return;
+  }
+  if(INVIS.test(val)||TAGCH.test(val)){
+    e.stopPropagation();
+    hardFlag('Hidden characters were found in the answer.',kind,id); return;
+  }
+  var delta = val.length - prev;
+  if(delta>=30 && !COMPOSING && it!=='insertReplacementText' && it!=='insertCompositionText'){
+    e.stopPropagation();
+    hardFlag(delta+' characters appeared in a single action.',kind,id); return;
+  }
+  if(val.length>=60 && (now-T0[key])<2000){
+    e.stopPropagation();
+    hardFlag('The answer arrived faster than it can be typed.',kind,id); return;
+  }
+  LEN[key]=val.length;
+},true);
+
+/* renders the per-answer verdict line */
+function runCheck(kind,id){
+  var box=document.querySelector('[data-chk="'+kind+':'+id+'"]');
+  if(!box) return;
+  var txt = kind==='why' ? (S.why[id]||'') : (S.pays[id]||'');
+  var a=analyse(txt);
+  if(a.state==='empty'){ box.className='chk'; box.innerHTML=''; return; }
+  if(a.ok){ box.className='chk on pass'; box.textContent='\u2713 '+a.msg; return; }
+  box.className='chk on fail';
+  box.innerHTML = '\u2715 '+esc(a.msg) + (a.fixable ? '<br><button type="button" class="fixbtn" data-fix="'+kind+':'+id+'">Fix punctuation</button>' : '');
+}
+function runAllChecks(){
+  if(!S.scn) return;
+  S.scn.opts.forEach(function(o){
+    runCheck(S.funded[o.id]?'why':'pays', o.id);
+  });
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest ? e.target.closest('[data-fix]') : null;
+  if(!b) return;
+  var parts=b.getAttribute('data-fix').split(':'), kind=parts[0], id=parts[1];
+  var cur = kind==='why' ? (S.why[id]||'') : (S.pays[id]||'');
+  var fixed = fixTypography(cur);
+  if(kind==='why') S.why[id]=fixed; else S.pays[id]=fixed;
+  var el=document.querySelector('[data-'+kind+'="'+id+'"]');
+  if(el){ el.value=fixed; LEN[kind+':'+id]=fixed.length; }
+  save(true); runCheck(kind,id); updateMeter(); updateStatus();
+  toast('Punctuation fixed',true);
+});
+
+/* =====================================================================
+   5. COPY PROTECTION (read-only content only)
+   ===================================================================== */
+function isField(t){
+  return !!(t && t.closest && t.closest('textarea,input'));
+}
+['contextmenu','copy','cut','dragstart','selectstart'].forEach(function(ev){
+  document.addEventListener(ev,function(e){
+    if(isField(e.target)) return;
+    e.preventDefault();
+    if(ev==='copy'||ev==='cut') toast('Copying is disabled in this exercise');
+  },{capture:true});
+});
+document.addEventListener('keydown',function(e){
+  var k=(e.key||'').toLowerCase();
+  if((e.ctrlKey||e.metaKey) && (k==='c'||k==='x'||k==='a') && !isField(e.target)){
+    e.preventDefault();
+  }
+},{capture:true});
+
+/* =====================================================================
+   6. TOAST
+   ===================================================================== */
+var toastTimer=null;
+function toast(msg,good){
+  var el=$('toast');
+  el.textContent=msg;
+  el.className = 'on' + (good?' good':'');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ el.className=''; },2200);
+}
+
+/* =====================================================================
+   7. DERIVED VALUES
+   ===================================================================== */
+function spent(){
+  var t=0;
+  if(!S.scn) return 0;
+  S.scn.opts.forEach(function(o){ if(S.funded[o.id]) t+=o.cost; });
+  return t;
+}
+function left(){ return BUDGET - spent(); }
+function fundedList(){ return S.scn ? S.scn.opts.filter(function(o){return !!S.funded[o.id];}) : []; }
+function cutList(){ return S.scn ? S.scn.opts.filter(function(o){return !S.funded[o.id];}) : []; }
+function filled(s){ return !!(s && String(s).trim().length>=3); }
+
+function missing(){
+  var m=[];
+  if(!filled(S.name)) m.push({label:'Your name is not entered.'});
+  var f=fundedList(), c=cutList();
+  if(f.length===0) m.push({label:'Nothing is funded. You have to buy something.'});
+  S.scn && S.scn.opts.forEach(function(o,i){
+    var n=('0'+(i+1)).slice(-2);
+    var isF=!!S.funded[o.id];
+    var kind=isF?'why':'pays';
+    var txt=isF?S.why[o.id]:S.pays[o.id];
+    var a=analyse(txt);
+    if(a.state==='empty'){
+      m.push({id:o.id,kind:kind,label:n+' '+o.t+(isF?' \u2014 no reason written for funding it.':' \u2014 nobody named as bearing the cost.')});
+    }else if(!a.ok){
+      m.push({id:o.id,kind:kind,label:n+' '+o.t+' \u2014 '+a.msg});
+    }
+  });
+  return m;
+}
+
+/* =====================================================================
+   8. RENDER — meter
+   ===================================================================== */
+function updateMeter(){
+  var sp=spent(), lf=left();
+  $('mSpent').textContent = sp;
+  $('mLeft').textContent = lf;
+  $('mFund').textContent = fundedList().length;
+  $('mCut').textContent = cutList().length;
+  $('mFill').style.width = Math.min(100, sp) + '%';
+  var m = missing();
+  var st = $('mStatus');
+  if(m.length===0){ st.textContent='Complete — ready to submit'; st.className='mstatus ok'; }
+  else{
+    st.className='mstatus';
+    st.textContent = m.length + (m.length===1?' item outstanding':' items outstanding');
+  }
+}
+function shakeMeter(){
+  var bar=$('meterBar');
+  bar.classList.remove('shake');
+  void bar.offsetWidth;
+  bar.classList.add('shake');
+  setTimeout(function(){ bar.classList.remove('shake'); },500);
+  if(navigator.vibrate){ try{navigator.vibrate(35);}catch(e){} }
+}
+
+/* =====================================================================
+   9. RENDER — options
+   ===================================================================== */
+function buildOptions(){
+  var host=$('optList');
+  host.innerHTML='';
+  S.scn.opts.forEach(function(o,i){
+    var art=document.createElement('article');
+    art.className='opt';
+    art.setAttribute('data-id',o.id);
+    art.innerHTML =
+      '<div class="top">'+
+        '<div>'+
+          '<div class="idx">Response '+('0'+(i+1)).slice(-2)+'</div>'+
+          '<h4>'+esc(o.t)+'</h4>'+
+          '<p class="desc">'+esc(o.d)+'</p>'+
+        '</div>'+
+        '<div class="price">'+o.cost+'<small>units</small></div>'+
+      '</div>'+
+      '<div class="act"><button class="tog" type="button" data-act="toggle">Fund this</button></div>'+
+      '<div class="why">'+
+        '<label class="fl" for="why_'+o.id+'">Why this earned the money — one line</label>'+
+        '<textarea id="why_'+o.id+'" data-why="'+o.id+'" maxlength="220" rows="2" placeholder="Because&hellip;" autocomplete="off" autocorrect="on" spellcheck="true"></textarea>'+
+        '<div class="chk" data-chk="why:'+o.id+'"></div>'+
+      '</div>';
+    host.appendChild(art);
+  });
+
+  host.addEventListener('click',function(e){
+    var btn = e.target.closest ? e.target.closest('[data-act=toggle]') : null;
+    if(!btn) return;
+    var card = btn.closest('.opt');
+    toggleOption(card.getAttribute('data-id'));
+  });
+  host.addEventListener('input',function(e){
+    if(GUARD.locked) return;
+    var id = e.target.getAttribute && e.target.getAttribute('data-why');
+    if(!id) return;
+    S.why[id]=normaliseQuotes(e.target.value);
+    save();
+    runCheck('why',id); updateMeter(); updateStatus();
+    e.target.classList.remove('miss');
+  });
+  $('optTotal').textContent = S.scn.total + ' units on the table';
+}
+
+function refreshOptions(){
+  var lf=left();
+  S.scn.opts.forEach(function(o){
+    var card=$('optList').querySelector('[data-id="'+o.id+'"]');
+    if(!card) return;
+    var btn=card.querySelector('.tog');
+    var ta=card.querySelector('textarea');
+    var isF=!!S.funded[o.id];
+    var afford = o.cost<=lf;
+    card.classList.toggle('funded',isF);
+    card.classList.toggle('cutx',!isF);
+    card.classList.toggle('locked',!isF && !afford);
+    if(isF){ btn.textContent='Funded — cut it'; }
+    else if(!afford){ btn.textContent='Beyond the budget'; }
+    else{ btn.textContent='Fund this — '+o.cost+' units'; }
+    if(ta && ta.value!==(S.why[o.id]||'')) ta.value=S.why[o.id]||'';
+    if(isF) runCheck('why',o.id);
+  });
+  syncLen();
+}
+
+function toggleOption(id){
+  var o=null;
+  S.scn.opts.forEach(function(x){ if(x.id===id) o=x; });
+  if(!o) return;
+  if(S.funded[id]){
+    delete S.funded[id];
+  }else{
+    if(o.cost>left()){
+      shakeMeter();
+      toast('Only '+left()+' units left. Cut something first.');
+      return;
+    }
+    S.funded[id]=true;
+  }
+  save(true);
+  refreshOptions(); renderLedger(); updateMeter(); updateStatus();
+}
+
+/* =====================================================================
+   10. RENDER — ledger
+   ===================================================================== */
+function renderLedger(){
+  var host=$('ledger');
+  var list=cutList();
+  $('ledCount').textContent = list.length + (list.length===1?' unfunded':' unfunded') + ' \u00b7 ' + list.reduce(function(a,b){return a+b.cost;},0) + ' units not spent on them';
+  if(list.length===0){
+    host.innerHTML='<div class="empty">Nothing here. You funded all seven, which means the arithmetic went wrong somewhere — check the meter.</div>';
+    return;
+  }
+  var html='';
+  list.forEach(function(o){
+    var idx=0;
+    S.scn.opts.forEach(function(x,i){ if(x.id===o.id) idx=i+1; });
+    html +=
+      '<div class="led">'+
+        '<div class="lt"><strong>'+('0'+idx).slice(-2)+' \u00b7 '+esc(o.t)+'</strong><span>not funded</span></div>'+
+        '<label class="fl" for="pays_'+o.id+'">Who bears the cost of leaving this undone</label>'+
+        '<textarea id="pays_'+o.id+'" data-pays="'+o.id+'" maxlength="220" rows="2" placeholder="Name them&hellip;" autocomplete="off" autocorrect="on" spellcheck="true"></textarea>'+
+        '<div class="chk" data-chk="pays:'+o.id+'"></div>'+
+      '</div>';
+  });
+  host.innerHTML=html;
+  list.forEach(function(o){
+    var ta=host.querySelector('[data-pays="'+o.id+'"]');
+    if(ta) ta.value = S.pays[o.id]||'';
+  });
+  syncLen();
+  list.forEach(function(o){ runCheck('pays',o.id); });
+}
+
+$('ledger').addEventListener('input',function(e){
+  if(GUARD.locked) return;
+  var id=e.target.getAttribute && e.target.getAttribute('data-pays');
+  if(!id) return;
+  S.pays[id]=normaliseQuotes(e.target.value);
+  save();
+  runCheck('pays',id); updateMeter(); updateStatus();
+  e.target.classList.remove('miss');
+});
+
+/* =====================================================================
+   11. RENDER — status bar
+   ===================================================================== */
+function updateStatus(){
+  var m=missing();
+  var box=$('statusBox'), title=$('statusTitle'), ul=$('statusList');
+  ul.innerHTML='';
+  if(m.length===0){
+    box.classList.add('ready');
+    title.textContent='Complete';
+    var li=document.createElement('li');
+    li.textContent='All seven responses answered. '+spent()+' units committed, '+left()+' unspent.';
+    ul.appendChild(li);
+    $('reviewBtn').disabled=false;
+  }else{
+    box.classList.remove('ready');
+    title.textContent = 'Cannot submit \u00b7 ' + m.length + ' outstanding';
+    m.forEach(function(x){
+      var li=document.createElement('li');
+      li.textContent=x.label;
+      ul.appendChild(li);
+    });
+    $('reviewBtn').disabled=true;
+  }
+}
+
+function flagMissing(){
+  var m=missing();
+  var first=null;
+  m.forEach(function(x){
+    if(!x.id) return;
+    var sel = x.kind==='why' ? '[data-why="'+x.id+'"]' : '[data-pays="'+x.id+'"]';
+    var el=document.querySelector(sel);
+    if(el){ el.classList.add('miss'); if(!first) first=el; }
+  });
+  if(!filled(S.name) && !first){ show('start'); return; }
+  if(first){ first.scrollIntoView({behavior:'smooth',block:'center'}); }
+}
+
+/* =====================================================================
+   12. SCREENS
+   ===================================================================== */
+/* Back-press protection. Each screen is pushed as a history entry, so an
+   accidental back goes to the previous screen instead of leaving the
+   exercise. If they do leave, the restore on return still holds everything. */
+var BACK_ORDER = {review:'alloc', alloc:'brief', brief:'brief'};
+var SUPPRESS_PUSH=false;
+
+function pushScreenState(name){
+  if(SUPPRESS_PUSH) return;
+  try{ history.pushState({s:name}, '', location.pathname+location.search+location.hash); }catch(e){}
+}
+
+window.addEventListener('popstate', function(){
+  var cur = S.screen||'start';
+  if(cur==='start'){ return; }              // nothing to protect yet, let them leave
+  if(GUARD.locked){ pushScreenState(cur); return; }
+  var target = BACK_ORDER[cur] || 'brief';
+  try{ history.pushState({s:target},'',location.pathname+location.search+location.hash); }catch(e){}
+  if(target!==cur){
+    SUPPRESS_PUSH=true; show(target); SUPPRESS_PUSH=false;
+    toast('Everything you wrote is still here',true);
+  }else{
+    toast('Everything you wrote is still here \u00b7 use the buttons to move',true);
+  }
+});
+
+function show(name,keepScroll){
+  ['start','brief','alloc','review'].forEach(function(n){
+    var el=$('sc'+n.charAt(0).toUpperCase()+n.slice(1));
+    el.classList.toggle('on', n===name);
+  });
+  $('meterBar').classList.toggle('on', name==='alloc');
+  var changed = (S.screen!==name);
+  S.screen=name;
+  save(true);
+  if(changed) pushScreenState(name);
+  if(!keepScroll) window.scrollTo(0,0);
+}
+
+function paintScenario(){
+  if(!S.scn) return;
+  var org = S.scn.coName + ' \u2014 ' + S.scn.coSector + ' \u2014 ' + S.scn.coScale;
+  $('brCode').textContent = 'Scenario '+S.scn.code;
+  $('brTitle').textContent = S.scn.crLabel;
+  $('brOrg').textContent = org;
+  $('brName').textContent = S.name || '\u2014';
+  $('brBody').innerHTML = S.scn.brief.map(function(p){return '<p>'+esc(p)+'</p>';}).join('');
+  $('alCode').textContent = S.scn.code;
+  $('alTitle').textContent = S.scn.crLabel;
+  $('alOrg').textContent = org;
+}
+
+/* =====================================================================
+   13. REVIEW
+   ===================================================================== */
+function paintReview(){
+  $('rvCode').textContent = S.scn.code;
+  var rf=$('rvCodeFoot'); if(rf) rf.textContent=S.scn.code;
+  $('rvName').textContent = S.name;
+  $('rvMeta').textContent = S.scn.crLabel + ' \u00b7 ' + S.scn.coName + ' \u00b7 ' + S.scn.coSector + ' \u00b7 ' + S.scn.coScale;
+  $('rvSpent').textContent = spent();
+  $('rvLeft').textContent = left();
+  $('rvFunded').textContent = fundedList().length;
+  $('rvCut').textContent = cutList().length;
+  $('rvFundSum').textContent = spent()+' units';
+  $('rvCutSum').textContent = cutList().reduce(function(a,b){return a+b.cost;},0)+' units declined';
+
+  var f=$('rvFundList'); f.innerHTML='';
+  fundedList().forEach(function(o){
+    var d=document.createElement('div');
+    d.className='rvitem f';
+    d.innerHTML='<div class="h"><strong>'+esc(o.t)+'</strong><span>'+o.cost+'</span></div>'+
+      '<span class="lb">Reason given</span><p class="ans">'+esc(S.why[o.id]||'')+'</p>';
+    f.appendChild(d);
+  });
+  if(!fundedList().length) f.innerHTML='<div class="empty">Nothing funded.</div>';
+
+  var c=$('rvCutList'); c.innerHTML='';
+  cutList().forEach(function(o){
+    var d=document.createElement('div');
+    d.className='rvitem c';
+    d.innerHTML='<div class="h"><strong>'+esc(o.t)+'</strong><span>'+o.cost+'</span></div>'+
+      '<span class="lb">Who bears it</span><p class="ans">'+esc(S.pays[o.id]||'')+'</p>';
+    c.appendChild(d);
+  });
+  if(!cutList().length) c.innerHTML='<div class="empty">Nothing cut.</div>';
+}
+
+/* =====================================================================
+   14. EXPORT
+   ===================================================================== */
+function integrityLine(){
+  var n = (S.integrity||[]).length;
+  if(!n) return 'no AI-assistance incidents flagged during this session';
+  return n + (n===1?' incident':' incidents')+' flagged \u2014 '+
+    S.integrity.map(function(x){ return x.reason; }).join(' / ');
+}
+function slug(s){
+  return String(s||'participant').trim().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40) || 'participant';
+}
+function baseName(){ return slug(S.name)+'_'+S.scn.code+'_allocation'; }
+
+function sheetLines(){
+  var L=[];
+  L.push({s:'THE ALLOCATION',k:'h1'});
+  L.push({s:'Crisis budget exercise \u00b7 submission record',k:'sub'});
+  L.push({s:'',k:'gap'});
+  L.push({s:'PARTICIPANT: '+S.name,k:'meta'});
+  L.push({s:'SCENARIO CODE: '+S.scn.code,k:'meta'});
+  L.push({s:'SUBMITTED: '+new Date().toLocaleString(),k:'meta'});
+  L.push({s:'',k:'rule'});
+  L.push({s:S.scn.crLabel.toUpperCase(),k:'h2'});
+  L.push({s:S.scn.coName+' \u2014 '+S.scn.coSector+' \u2014 '+S.scn.coScale,k:'meta'});
+  L.push({s:'',k:'gap'});
+  S.scn.brief.forEach(function(p){ L.push({s:p,k:'p'}); });
+  L.push({s:'',k:'rule'});
+  L.push({s:'BUDGET: '+spent()+' of 100 units committed \u00b7 '+left()+' unspent',k:'meta'});
+  L.push({s:'INTEGRITY: '+integrityLine(),k:'meta'});
+  L.push({s:'',k:'gap'});
+  L.push({s:'FUNDED ('+fundedList().length+')',k:'h2'});
+  if(!fundedList().length) L.push({s:'Nothing funded.',k:'p'});
+  fundedList().forEach(function(o){
+    L.push({s:'['+o.cost+'] '+o.t,k:'itemF'});
+    L.push({s:'Reason: '+(S.why[o.id]||''),k:'ans'});
+  });
+  L.push({s:'',k:'gap'});
+  L.push({s:'NOT FUNDED \u2014 WHO PAYS ('+cutList().length+')',k:'h2'});
+  if(!cutList().length) L.push({s:'Nothing cut.',k:'p'});
+  cutList().forEach(function(o){
+    L.push({s:'['+o.cost+'] '+o.t,k:'itemC'});
+    L.push({s:'Bears the cost: '+(S.pays[o.id]||''),k:'ans'});
+  });
+  L.push({s:'',k:'rule'});
+  L.push({s:'Generated by The Allocation \u00b7 scenario '+S.scn.code,k:'sub'});
+  return L;
+}
+
+function download(blob,filename){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },800);
+}
+
+/* ---- plain text ---- */
+function exportTXT(){
+  var out=[];
+  sheetLines().forEach(function(l){
+    if(l.k==='rule'){ out.push(''); out.push('------------------------------------------------------------'); out.push(''); }
+    else if(l.k==='gap'){ out.push(''); }
+    else if(l.k==='h1'){ out.push(l.s.toUpperCase()); out.push('============================================================'); }
+    else if(l.k==='h2'){ out.push(''); out.push(l.s); out.push('-'.repeat(Math.min(60,l.s.length))); }
+    else if(l.k==='ans'){ out.push('    '+l.s); }
+    else out.push(l.s);
+  });
+  download(new Blob([out.join('\n')],{type:'text/plain;charset=utf-8'}), baseName()+'.txt');
+  toast('Text file downloaded',true);
+}
+
+/* ---- canvas sheet (PNG + PDF fallback) ---- */
+function wrapText(ctx,text,maxW){
+  var words=String(text).split(/\s+/), lines=[], cur='';
+  for(var i=0;i<words.length;i++){
+    var test = cur? cur+' '+words[i] : words[i];
+    if(ctx.measureText(test).width>maxW && cur){ lines.push(cur); cur=words[i]; }
+    else cur=test;
+  }
+  if(cur) lines.push(cur);
+  return lines;
+}
+
+function buildCanvas(scale){
+  scale = scale||2;
+  var W=880, PAD=56, MAXW=W-PAD*2;
+  var probe=document.createElement('canvas').getContext('2d');
+  var ops=[], y=PAD;
+
+  function style(k){
+    switch(k){
+      case 'h1': return {font:'400 62px Anton, sans-serif', color:'#E7E2D6', lh:60, gap:6};
+      case 'h2': return {font:'400 30px Anton, sans-serif', color:'#E7E2D6', lh:34, gap:10};
+      case 'sub': return {font:'400 13px "JetBrains Mono", monospace', color:'#8B9096', lh:20, gap:4};
+      case 'meta':return {font:'400 13px "JetBrains Mono", monospace', color:'#B9B3A8', lh:21, gap:2};
+      case 'p':   return {font:'300 16px Outfit, sans-serif', color:'#CFCABF', lh:25, gap:10};
+      case 'itemF':return{font:'600 18px Outfit, sans-serif', color:'#E3B23C', lh:26, gap:2};
+      case 'itemC':return{font:'600 18px Outfit, sans-serif', color:'#D2372E', lh:26, gap:2};
+      case 'ans': return {font:'300 15px Outfit, sans-serif', color:'#CFCABF', lh:23, gap:14};
+      default:    return {font:'300 16px Outfit, sans-serif', color:'#CFCABF', lh:25, gap:8};
+    }
+  }
+
+  sheetLines().forEach(function(l){
+    if(l.k==='gap'){ y+=14; return; }
+    if(l.k==='rule'){ y+=12; ops.push({rule:true,y:y}); y+=26; return; }
+    var st=style(l.k);
+    probe.font=st.font;
+    var indent = (l.k==='ans')?18:0;
+    var lines=wrapText(probe,l.s,MAXW-indent);
+    lines.forEach(function(ln){
+      ops.push({text:ln,x:PAD+indent,y:y+st.lh*0.78,font:st.font,color:st.color});
+      y+=st.lh;
+    });
+    y+=st.gap;
+  });
+
+  var H=y+PAD;
+  var c=document.createElement('canvas');
+  c.width=Math.round(W*scale); c.height=Math.round(H*scale);
+  var ctx=c.getContext('2d');
+  ctx.scale(scale,scale);
+  ctx.fillStyle='#0E1011'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#E3B23C'; ctx.fillRect(0,0,W,6);
+  ops.forEach(function(o){
+    if(o.rule){ ctx.fillStyle='#262C31'; ctx.fillRect(PAD,o.y,MAXW,1); return; }
+    ctx.font=o.font; ctx.fillStyle=o.color; ctx.textBaseline='alphabetic';
+    ctx.fillText(o.text,o.x,o.y);
+  });
+  return c;
+}
+
+function withFonts(fn){
+  if(document.fonts && document.fonts.ready){
+    document.fonts.ready.then(fn).catch(fn);
+  } else fn();
+}
+
+function exportPNG(){
+  toast('Rendering image\u2026',true);
+  withFonts(function(){
+    try{
+      var c=buildCanvas(2);
+      c.toBlob(function(b){
+        if(!b){ toast('Image export failed on this browser'); return; }
+        download(b, baseName()+'.png');
+        toast('Image downloaded',true);
+      },'image/png');
+    }catch(e){ toast('Image export failed on this browser'); }
+  });
+}
+
+function exportPDF(){
+  var lib = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : null;
+  if(!lib){
+    toast('PDF library unavailable \u2014 exporting as image instead');
+    withFonts(function(){
+      try{
+        var c=buildCanvas(2);
+        c.toBlob(function(b){
+          if(b) download(b, baseName()+'_fallback.png');
+        },'image/png');
+      }catch(e){ exportTXT(); }
+    });
+    return;
+  }
+  try{
+    var doc=new lib({unit:'pt',format:'a4'});
+    var M=48, PW=595.28, PH=841.89, W=PW-M*2, y=M;
+
+    function need(h){ if(y+h > PH-M){ doc.addPage(); y=M; } }
+    function put(text,opt){
+      opt=opt||{};
+      var size=opt.size||10.5, style=opt.style||'normal', col=opt.color||[35,35,35], gap=opt.gap!==undefined?opt.gap:8, ind=opt.indent||0;
+      doc.setFont('helvetica',style); doc.setFontSize(size); doc.setTextColor(col[0],col[1],col[2]);
+      var lines=doc.splitTextToSize(String(text), W-ind);
+      for(var i=0;i<lines.length;i++){
+        need(size*1.35);
+        doc.text(lines[i], M+ind, y+size);
+        y+=size*1.35;
+      }
+      y+=gap;
+    }
+    function rule(){ need(14); doc.setDrawColor(190,190,190); doc.line(M,y,M+W,y); y+=16; }
+
+    doc.setFillColor(14,16,17); doc.rect(0,0,PW,86,'F');
+    doc.setFillColor(227,178,60); doc.rect(0,84,PW,3,'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(26); doc.setTextColor(231,226,214);
+    doc.text('THE ALLOCATION', M, 46);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(150,150,150);
+    doc.text('CRISIS BUDGET EXERCISE  |  SUBMISSION RECORD', M, 64);
+    y=112;
+
+    put('PARTICIPANT: '+S.name, {size:10, style:'bold', gap:1});
+    put('SCENARIO CODE: '+S.scn.code, {size:10, gap:1});
+    put('SUBMITTED: '+new Date().toLocaleString(), {size:10, gap:6});
+    rule();
+
+    put(S.scn.crLabel.toUpperCase(), {size:17, style:'bold', color:[20,20,20], gap:2});
+    put(S.scn.coName+' — '+S.scn.coSector+' — '+S.scn.coScale, {size:9.5, color:[110,110,110], gap:10});
+    S.scn.brief.forEach(function(p){ put(p, {size:10.5, color:[55,55,55], gap:8}); });
+    rule();
+
+    put('BUDGET: '+spent()+' of 100 units committed  ·  '+left()+' unspent', {size:11, style:'bold', gap:3});
+    put('INTEGRITY: '+integrityLine(), {size:9.5, color:[110,110,110], gap:12});
+
+    put('FUNDED ('+fundedList().length+')', {size:13, style:'bold', color:[150,110,10], gap:8});
+    if(!fundedList().length) put('Nothing funded.',{size:10.5,color:[90,90,90]});
+    fundedList().forEach(function(o){
+      put('['+o.cost+' units]  '+o.t, {size:11, style:'bold', color:[35,35,35], gap:2});
+      put('Reason: '+(S.why[o.id]||''), {size:10, color:[80,80,80], indent:14, gap:9});
+    });
+    y+=4;
+
+    put('NOT FUNDED — WHO PAYS ('+cutList().length+')', {size:13, style:'bold', color:[170,40,32], gap:8});
+    if(!cutList().length) put('Nothing cut.',{size:10.5,color:[90,90,90]});
+    cutList().forEach(function(o){
+      put('['+o.cost+' units]  '+o.t, {size:11, style:'bold', color:[35,35,35], gap:2});
+      put('Bears the cost: '+(S.pays[o.id]||''), {size:10, color:[80,80,80], indent:14, gap:9});
+    });
+
+    rule();
+    put('Generated by The Allocation · scenario '+S.scn.code, {size:8.5, color:[140,140,140], gap:0});
+
+    doc.save(baseName()+'.pdf');
+    toast('PDF downloaded',true);
+  }catch(err){
+    toast('PDF failed — exporting as image instead');
+    exportPNG();
+  }
+}
+
+/* =====================================================================
+   15. WIRING
+   ===================================================================== */
+$('nameIn').addEventListener('input',function(e){
+  S.name=e.target.value;
+  $('brName').textContent=S.name||'\u2014';
+  save(); updateMeter(); if(S.scn) updateStatus();
+});
+
+$('startBtn').addEventListener('click',function(){
+  if(!filled($('nameIn').value)){
+    $('nameIn').classList.add('miss');
+    $('nameIn').focus();
+    toast('Enter your name first');
+    return;
+  }
+  S.name=$('nameIn').value.trim();
+  $('nameIn').classList.remove('miss');
+  if(!S.scn){ S.scn=generateScenario(); }
+  paintScenario(); buildOptions(); refreshOptions(); renderLedger(); syncLen(); runAllChecks(); updateMeter(); updateStatus();
+  show('brief');
+});
+
+$('toAllocBtn').addEventListener('click',function(){ show('alloc'); });
+$('reopenBrief').addEventListener('click',function(){ show('brief'); });
+$('reviewBtn').addEventListener('click',function(){
+  if(missing().length){ flagMissing(); toast('Something is still missing'); return; }
+  paintReview(); show('review');
+});
+$('backBtn').addEventListener('click',function(){ show('alloc'); });
+$('pdfBtn').addEventListener('click',exportPDF);
+$('pngBtn').addEventListener('click',exportPNG);
+$('txtBtn').addEventListener('click',exportTXT);
+
+function reset(){
+  if(!confirm('Start over? This erases your scenario and every answer on this device.')) return;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  S=blank();
+  $('nameIn').value='';
+  location.reload();
+}
+$('resetBtn1').addEventListener('click',reset);
+$('resetBtn2').addEventListener('click',reset);
+
+/* aggressive autosave */
+['visibilitychange','pagehide','beforeunload','blur'].forEach(function(ev){
+  window.addEventListener(ev,function(){ writeOut(); }, true);
+});
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') writeOut(); });
+window.addEventListener('focusout',function(){ writeOut(); });
+var scrollTimer=null;
+window.addEventListener('scroll',function(){
+  if(scrollTimer) return;
+  scrollTimer=setTimeout(function(){ scrollTimer=null; save(); },400);
+},{passive:true});
+setInterval(function(){ writeOut(); },7000);
+
+/* =====================================================================
+   16. BOOT
+   ===================================================================== */
+function boot(){
+  S=load();
+  $('nameIn').value=S.name||'';
+  if(S.scn){
+    paintScenario(); buildOptions(); refreshOptions(); renderLedger(); syncLen(); runAllChecks(); updateMeter(); updateStatus();
+    var target = S.screen||'brief';
+    if(target==='review' && missing().length) target='alloc';
+    if(target==='start') target='brief';
+    if(target==='review') paintReview();
+    show(target,true);
+    var sy=S.scrollY||0;
+    requestAnimationFrame(function(){ window.scrollTo(0,sy); setTimeout(function(){window.scrollTo(0,sy);},220); });
+  }else{
+    show('start',true);
+    updateMeter();
+  }
+  try{ history.replaceState({s:S.screen||'start'},'',location.pathname+location.search+location.hash); }catch(e){}
+  stampSaved();
+  if(memoryOnly || STORAGE_WARNED){
+    toast('Storage is blocked — answers will not survive a reload');
+  }
+}
+boot();
+
+})();
+</script>
+</body>
+</html>
